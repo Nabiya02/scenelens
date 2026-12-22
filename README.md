@@ -1,4 +1,4 @@
-# SceneLens — AI-Powered Video Intelligence
+# SceneLens - AI-Powered Video Intelligence
 
 SceneLens is an interview/portfolio MVP that processes driving or simulation footage with OpenCV and a pretrained YOLO model, tracks detected objects, flags simple proximity events, persists review items in SQLite, and provides a Streamlit human-review interface.
 

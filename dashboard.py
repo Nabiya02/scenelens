@@ -11,7 +11,7 @@ from app.ai_agent import summarize_events
 
 
 st.set_page_config(page_title="SceneLens", layout="wide")
-st.title("SceneLens — Video Intelligence")
+st.title("SceneLens - Video Intelligence")
 st.caption("Computer-vision-assisted scene review. Flags are heuristic and require human validation.")
 
 
