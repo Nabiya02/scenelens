@@ -8,3 +8,5 @@ uvicorn
 scikit-learn
 pytest
 matplotlib
+google-genai
+python-dotenv

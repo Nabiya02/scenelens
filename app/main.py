@@ -4,8 +4,11 @@ import argparse
 import json
 from pathlib import Path
 
+from google.genai import errors
+
 from app.pipeline import analyze_video
 from app.database import connect, save_event
+from app.ai_agent import summarize_video
 
 
 def main():
@@ -29,7 +32,14 @@ def main():
             save_event(conn, Path(args.video).name, frame["frame_number"],
                        frame["timestamp_seconds"], event)
 
+    try:
+        summary = summarize_video(result["frames"])
+    except (errors.APIError, RuntimeError) as error:
+        parser.error(f"Could not generate video summary: {error}")
+
     print(json.dumps({k: v for k, v in result.items() if k != "frames"}, indent=2))
+    print("\nVideo summary:")
+    print(summary)
     print(f"Saved events to SQLite. Annotated video: {args.output}")
 
 if __name__ == "__main__":

@@ -3,11 +3,12 @@
 import json
 from pathlib import Path
 
+from google.genai import errors
 import streamlit as st
 
 from app.pipeline import analyze_video
 from app.database import connect, save_event, fetch_events, review_event
-from app.ai_agent import summarize_events
+from app.ai_agent import summarize_video
 
 
 st.set_page_config(page_title="SceneLens", layout="wide")
@@ -42,6 +43,14 @@ if uploaded and st.button("Analyze video", type="primary"):
     st.session_state["last_result"] = result
     st.session_state["last_video"] = uploaded.name
 
+    with st.spinner("Generating video summary..."):
+        try:
+            st.session_state["last_summary"] = summarize_video(result["frames"])
+            st.session_state.pop("last_summary_error", None)
+        except (errors.APIError, RuntimeError) as error:
+            st.session_state.pop("last_summary", None)
+            st.session_state["last_summary_error"] = str(error)
+
 
 result = st.session_state.get("last_result")
 if result:
@@ -53,11 +62,13 @@ if result:
     if Path(result["output_path"]).exists():
         st.video(result["output_path"])
 
-    # The summary receives every flagged event rather than only the latest frame.
-    events = [e for frame in result["frames"] for e in frame["events"]]
-    st.markdown("### AI-assisted event summary")
-    st.write(summarize_events(events))
-    st.write(f"Potential proximity events flagged: **{len(events)}**")
+    st.markdown("### Video summary")
+    if "last_summary_error" in st.session_state:
+        st.error(f"Could not generate video summary: {st.session_state['last_summary_error']}")
+    else:
+        st.write(st.session_state.get("last_summary", ""))
+    event_count = sum(len(frame["events"]) for frame in result["frames"])
+    st.write(f"Potential proximity events flagged: **{event_count}**")
 
 st.divider()
 st.subheader("Human review queue")

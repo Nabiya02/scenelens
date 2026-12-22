@@ -13,8 +13,8 @@ SceneLens is an interview/portfolio MVP that processes driving or simulation foo
 - Annotated MP4 output.
 - SQLite event persistence and human review status.
 - Streamlit dashboard with processing metrics and review queue.
+- Gemini-generated text summaries based on detected objects and proximity flags.
 - Unit tests for tracking, event detection, and metric calculations.
-- Deterministic event-summary component that can later be replaced by an LLM-backed agent.
 
 ## Architecture
 
@@ -57,6 +57,8 @@ pip install -r requirements.txt
 
 Ultralytics downloads the configured model weights (`yolo11n.pt`) on first use. Model download and inference require network access for the initial setup and compatible hardware/software.
 
+Add your Gemini API key to the `.env` file in the project root. The app loads this file automatically. `.env` is ignored by Git; do not commit or share it. The summary uses `gemini-helium` by default. You can set `GEMINI_MODEL` in `.env` to use another compatible model. Only aggregated detection metadata is sent to Gemini; video frames are not uploaded, and API-side interaction storage is disabled.
+
 ## Run the command-line pipeline
 
 ```bash
@@ -87,7 +89,7 @@ Tests cover core tracking, proximity event logic, and metric calculations. They 
 
 ## Evaluation
 
-`app/evaluator.py` provides precision, recall, and F1 calculation for binary event labels. To conduct a meaningful evaluation, create a manually annotated ground-truth set, define the event-matching rule, and compare predictions to labels. The dashboard's processing FPS is a throughput measurement for sampled frames, not necessarily the source video's real-time FPS.
+`app/evaluator.py` provides precision, recall, and F1 calculation for binary event labels. To conduct a meaningful evaluation, create a manually annotated ground-truth set, define the event-matching rule, and compare predictions to labels. The dashboard's processing FPS is a throughput measurement for sampled frames, not necessarily the source video's real-time FPS. Generated summaries describe detector observations and heuristic flags, not a complete visual review of the video.
 
 ## Design decisions and trade-offs
 
@@ -96,7 +98,7 @@ Tests cover core tracking, proximity event logic, and metric calculations. They 
 3. **Centroid tracker:** easy to understand and test, but less robust than ByteTrack/DeepSORT under occlusion, crowded scenes, and fast motion.
 4. **Image-space proximity:** useful as a review heuristic only. It does not estimate metric distance, time-to-collision, or right-of-way.
 5. **Human review:** keeps uncertain outputs visible and records reviewer decisions rather than treating model output as ground truth.
-6. **LLM boundary:** the current summary is deterministic. An LLM can be integrated behind `summarize_events` using structured events, schema validation, bounded retries, and logging; it should not invent perception results.
+6. **LLM boundary:** the summary is generated from aggregated detections and heuristic flags, not raw frames. It should not invent perception results or treat image-space distances as physical measurements.
 
 ## Potential next steps
 
@@ -104,7 +106,7 @@ Tests cover core tracking, proximity event logic, and metric calculations. They 
 - Add a labeled evaluation dataset and event-level matching.
 - Add camera calibration/depth estimation before making physical-distance claims.
 - Add asynchronous job processing, model versioning, and structured telemetry.
-- Integrate an LLM with constrained JSON output and prompt/version evaluation.
+- Add prompt/version evaluation and structured logging for LLM-generated summaries.
 - Add scenario generation using CARLA and repeatable test cases.
 
 ## Interview positioning
