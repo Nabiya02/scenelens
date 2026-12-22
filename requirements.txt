@@ -1,0 +1,10 @@
+opencv-python
+ultralytics
+numpy
+pandas
+streamlit
+fastapi
+uvicorn
+scikit-learn
+pytest
+matplotlib
