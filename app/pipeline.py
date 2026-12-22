@@ -11,7 +11,8 @@ from app.event_detector import detect_proximity_events
 
 
 def analyze_video(video_path, output_path, frame_interval=3, confidence=0.35,
-                  proximity_threshold=100, model_name="yolo11n.pt"):
+                  proximity_threshold=100, model_name="yolo11n.pt",
+                  progress_callback=None):
     detector = ObjectDetector(model_name=model_name, confidence=confidence)
     tracker = CentroidTracker()
     writer = None
@@ -44,6 +45,8 @@ def analyze_video(video_path, output_path, frame_interval=3, confidence=0.35,
             "objects": tracked,
             "events": events,
         })
+        if progress_callback is not None:
+            progress_callback(len(frame_results))
 
     if writer:
         writer.release()

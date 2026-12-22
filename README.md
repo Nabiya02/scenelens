@@ -65,6 +65,8 @@ Add your Gemini API key to the `.env` file in the project root. The app loads th
 python -m app.main path/to/driving_video.mp4 --output data/output/annotated.mp4
 ```
 
+The CLI shows sampled-frame progress in the terminal, then reports when it saves events and generates the Gemini summary.
+
 Optional arguments:
 
 ```bash
